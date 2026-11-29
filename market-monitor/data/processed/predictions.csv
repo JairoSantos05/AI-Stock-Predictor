@@ -1,0 +1,2 @@
+prediction_date,predicted_direction,predicted_class,up_score,down_score,threshold,model_version,generated_at_utc,outcome_date,actual_direction,actual_return,status
+2026-11-27,DOWN / FLAT,0,0.408752266847747,0.5912477331522531,0.5,1.0.0,2026-11-29T19:18:56.073850+00:00,,,,PENDING

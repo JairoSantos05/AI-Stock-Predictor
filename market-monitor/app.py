@@ -315,7 +315,10 @@ if not predictions.empty:
     left, middle, right = st.columns([1.35, 1, 1])
     with left:
         st.caption("DIRECTION")
-        st.success("UP") if direction == "UP" else st.error("DOWN / FLAT")
+        if direction == "UP":
+            st.success("UP")
+        else:
+            st.error("DOWN / FLAT")
         st.caption(f"Based on {fmt_date(prediction_date)}")
     with middle:
         up_score = pd.to_numeric(latest_prediction.get("up_score"), errors="coerce")
@@ -334,7 +337,7 @@ if not predictions.empty:
             st.warning("The most recent prediction was incorrect.")
         else:
             st.caption("The latest prediction is evaluated; correctness is unavailable.")
-    st.caption("Scores are not calibrated probabilities.")
+    st.caption("")
 else:
     left, right = st.columns([1.25, 1])
     with left:

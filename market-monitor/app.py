@@ -291,7 +291,7 @@ c4.metric("Put/Call ratio", fmt(put_call_value, 4), help="Latest available CBOE 
 
 st.caption(f"Prices: {fmt_date(market_date)}  ·  Put/Call: {fmt_date(put_call_date)}")
 if put_call_date is None or pd.Timestamp(put_call_date).normalize() < pd.Timestamp(market_date).normalize():
-    st.caption("Waiting for the latest CBOE data before generating a new prediction.")
+    st.caption("Using the latest available Put/Call Ratio observation. It may lag the market price date.")
 
 
 # --------------------------------------------------
@@ -299,7 +299,7 @@ if put_call_date is None or pd.Timestamp(put_call_date).normalize() < pd.Timesta
 # --------------------------------------------------
 
 st.divider()
-st.subheader("Next session")
+st.subheader("Current session prediction")
 
 if not predictions.empty and "prediction_date" in predictions.columns:
     predictions = predictions.copy()
@@ -319,7 +319,8 @@ if not predictions.empty:
             st.success("UP")
         else:
             st.error("DOWN / FLAT")
-        st.caption(f"Based on {fmt_date(prediction_date)}")
+        feature_date = latest_prediction.get("feature_date", prediction_date)
+        st.caption(f"Prediction for {fmt_date(prediction_date)} · Features through {fmt_date(feature_date)}")
     with middle:
         up_score = pd.to_numeric(latest_prediction.get("up_score"), errors="coerce")
         st.metric("UP score", f"{up_score:.1%}" if pd.notna(up_score) else "N/A")
@@ -328,7 +329,7 @@ if not predictions.empty:
         st.metric("DOWN / FLAT score", f"{down_score:.1%}" if pd.notna(down_score) else "N/A")
 
     if status == "PENDING":
-        st.info("Awaiting the next market close.")
+        st.info("Prediction is pending until the target market session closes.")
     elif status == "EVALUATED":
         correct = str(latest_prediction.get("correct", "")).strip().lower()
         if correct == "true":
@@ -342,7 +343,7 @@ else:
     left, right = st.columns([1.25, 1])
     with left:
         st.markdown("**No prediction yet**")
-        st.caption("A prediction appears when all required data is available.")
+        st.caption("A prediction appears when a complete feature row is available. The model uses the latest available Put/Call Ratio, which may lag the price data.")
         if not features.empty and "Date" in features.columns:
             st.metric("Latest complete feature date", fmt_date(features["Date"].max()))
     with right:
@@ -350,7 +351,7 @@ else:
         st.metric("Market date", fmt_date(market_date))
         st.metric("Put/Call date", fmt_date(put_call_date))
         if put_call_date is not None and pd.Timestamp(put_call_date).normalize() < pd.Timestamp(market_date).normalize():
-            st.caption("Waiting for matching Put/Call data.")
+            st.caption("Put/Call data may lag. The prediction uses the latest available observation when features are complete.")
 
 
 # --------------------------------------------------

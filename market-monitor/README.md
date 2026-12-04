@@ -1,82 +1,49 @@
-# S&P 500 Market Monitor
+# S&P 500 Direction Predictor
 
-An experimental Streamlit application that uses a Random Forest model to estimate whether the next S&P 500 trading session will close **UP** or **DOWN / FLAT**. The dashboard displays market data, model output, and prediction results.
+This project uses a Random Forest model to predict whether the next S&P 500 trading session will close UP or DOWN / FLAT. The model uses S&P 500 price data and the CBOE SPX Put/Call Ratio.
 
+## Run the app
 
-## Requirements
-
-- Windows 10 or 11
-- Python 3.11 (developed with Python 3.11.9)
-- Visual Studio Code with the Microsoft Python extension
-- Internet connection for Yahoo Finance and CBOE data
-- No API keys, accounts, or environment variables required
-
-## Setup in VS Code
-
-1. Clone the repository and open the `StockMarket` folder in VS Code:
-
-   ```powershell
-   git clone https://github.com/NickCharlieR/StockMarket.git
-   cd StockMarket
-   ```
-
-2. Open **Terminal → New Terminal**. Create and activate a virtual environment:
-
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
-
-   If PowerShell blocks activation, run this once in that terminal and activate again:
-
-   ```powershell
-   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-   .\.venv\Scripts\Activate.ps1
-   ```
-
-3. Install dependencies and select the `.venv` interpreter in VS Code (`Ctrl+Shift+P` → **Python: Select Interpreter**):
-
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
-
-## Run the application
-
-From the project root, with `.venv` activated:
+Install Python 3.11 or newer, then run these commands from the project folder:
 
 ```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Open <http://localhost:8501> if the browser does not open automatically. Press `Ctrl+C` in the terminal to stop the app.
+## Update data
 
-## Update market data
-
-Click **Update market data** in the dashboard, or run the complete update from the terminal:
+Use the **Update Data** button in the app, or run:
 
 ```powershell
-python scripts/daily_update.py
+python scripts/update_data.py
 ```
 
-The update downloads S&P 500, VIX, and NASDAQ data from Yahoo Finance; retrieves the SPX Put/Call Ratio from CBOE when published; rebuilds features; evaluates pending predictions; and creates a new prediction when eligible data is available.
+The update downloads recent S&P 500 prices from Yahoo Finance, checks CBOE for the SPX Put/Call Ratio, rebuilds the model features, checks previous predictions, and creates a new prediction when all inputs are ready. CBOE may publish its daily data after market prices are available, so a prediction may be delayed until the ratio is available.
 
-CBOE data can be published later than market prices. If the latest session's Put/Call Ratio is unavailable, the app waits rather than filling in missing data or predicting from an older session. A **Prediction not ready** message can therefore be normal.
+## Train the model
 
-## Model and data
+To train a new Random Forest model, run:
 
-The saved model is in `artifacts/`. It uses 12 inputs: daily return; 5-, 10-, and 20-day moving-average ratios; 5- and 10-day momentum; 10- and 20-day volatility; RSI; SPX Put/Call Ratio; overnight gap; and intraday return. VIX and NASDAQ are displayed in the dashboard but are **not** inputs to the current model.
+```powershell
+python scripts/train_model.py
+```
 
-Yahoo Finance supplies `^GSPC`, `^VIX`, and `^IXIC`. CBOE supplies SPX options volume; Put/Call Ratio is calculated as put volume divided by call volume. The model is not retrained during daily updates.
+Daily updates do not retrain the model.
 
 ## Project files
 
-- `app.py` — Streamlit dashboard
-- `requirements.txt` — Python dependencies
-- `artifacts/` — saved model and metadata
-- `data/raw/` — historical and recent source data
-- `data/processed/` — generated features, training data, and prediction history
-- `scripts/` — data collection, feature preparation, training, prediction, and outcome-update scripts
-- `src/market_predictor/` — application data, model, and storage code
-- `notebooks/` — model experiments
+- `app.py` – Streamlit app
+- `market_data.py` – downloads data and prepares model features
+- `model.py` – generates predictions and checks previous results
+- `scripts/` – update and training scripts
+- `models/` – saved Random Forest model and metadata
+- `data/raw/` – collected market and Put/Call data
+- `data/processed/` – model features, training data, and prediction history
+- `notebooks/` – project experiments
 
-For an intentional model retraining, run `python scripts/train_model.py`. This replaces the saved model; it is not part of the normal daily update.
+The model uses 12 features, including returns, moving-average ratios, momentum, volatility, RSI, Put/Call Ratio, overnight gap, and intraday return. VIX and NASDAQ files from earlier experiments are kept in the project data but are not part of the current update process or model.
+
+The model labels the next session UP when its UP score is at least 0.50; otherwise it predicts DOWN / FLAT. The scores are not calibrated probabilities. This is an academic project, not a trading tool.

@@ -1,14 +1,13 @@
 yfinance
 pandas
 numpy
-matplotlib
-scikit-learn
-seaborn
+scikit-learn==1.9.1
 streamlit
 jupyter
 ipykernel
 requests
 joblib
-plotly
+matplotlib
 lxml
 html5lib
+scipy
